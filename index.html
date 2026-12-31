@@ -20,35 +20,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
     }
-    .header .title { font-weight: 700; font-size: 1rem; }
-    .header .sub { font-size: .78rem; opacity: .85; }
-    .btn-gear {
-      background: rgba(255,255,255,.16);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 7px 10px;
-      cursor: pointer;
-      font-size: .85rem;
-    }
-    .settings {
-      display: none;
-      background: #fff;
-      padding: 12px;
-      border-bottom: 1px solid #ddd;
-      gap: 8px;
-      flex-direction: column;
-    }
-    .settings.open { display: flex; }
-    .settings input {
-      padding: 9px 10px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: .9rem;
-      direction: ltr;
-    }
+    .title { font-weight: 700; font-size: 1rem; }
+    .sub { font-size: .78rem; opacity: .85; }
     .chat {
       flex: 1;
       overflow-y: auto;
@@ -58,7 +32,7 @@
       gap: 8px;
     }
     .msg {
-      max-width: 80%;
+      max-width: 82%;
       padding: 9px 12px;
       border-radius: 10px;
       font-size: .95rem;
@@ -71,11 +45,16 @@
       background: #d9fdd3;
       color: #111b21;
     }
+    .msg.in {
+      align-self: flex-end;
+      background: #ffffff;
+      color: #111b21;
+    }
     .msg.err {
       align-self: center;
       background: #fee2e2;
       color: #991b1b;
-      font-size: .85rem;
+      font-size: .84rem;
     }
     .time {
       display: block;
@@ -117,15 +96,8 @@
   <div class="header">
     <div>
       <div class="title">محادثة خاصة</div>
-      <div class="sub" id="statusText">جاهز للإرسال</div>
+      <div class="sub" id="statusText">متصل...</div>
     </div>
-    <button class="btn-gear" onclick="toggleSettings()">الإعدادات</button>
-  </div>
-
-  <div class="settings" id="settingsBox">
-    <input id="tokenInput" type="password" placeholder="Bot Token (مثال: 9102750359:...)">
-    <input id="chatInput" type="text" value="-1006071720042" placeholder="Chat ID">
-    <button class="btn-gear" style="background:#075e54;" onclick="saveSettings()">حفظ الإعدادات</button>
   </div>
 
   <div class="chat" id="chatBox"></div>
@@ -136,71 +108,101 @@
   </form>
 
   <script>
+    const TOKEN = '9102750359:AAHXhjufzN4d-DDPUpmdp_Q9QOjXFkJqybs'; //[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
+    const CHAT_ID = '-1006071720042'; //[span_17](start_span)[span_17](end_span)
+
     const chatBox = document.getElementById('chatBox');
-    const tokenInput = document.getElementById('tokenInput');
-    const chatInput = document.getElementById('chatInput');
     const statusText = document.getElementById('statusText');
+    const STORAGE_KEY = 'wa_tg_history_v1';
+    const SEEN_KEY = 'wa_tg_seen_ids_v1';
 
-    const savedToken = localStorage.getItem('tg_token') || '';
-    const savedChat = localStorage.getItem('tg_chat') || '-1006071720042';
-    tokenInput.value = savedToken;
-    chatInput.value = savedChat;
+    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let seenIds = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
 
-    function toggleSettings() {
-      document.getElementById('settingsBox').classList.toggle('open');
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function saveSettings() {
-      localStorage.setItem('tg_token', tokenInput.value.trim());
-      localStorage.setItem('tg_chat', chatInput.value.trim() || '-1006071720042');
-      toggleSettings();
-      statusText.textContent = 'تم حفظ الإعدادات محلياً';
-    }
-
-    function addBubble(text, type = 'out') {
-      const div = document.createElement('div');
-      div.className = `msg ${type}`;
-      const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      div.innerHTML = `${text.replace(/</g, '&lt;')}<span class="time">${time}</span>`;
-      chatBox.appendChild(div);
+    function renderAll() {
+      chatBox.innerHTML = '';
+      history.forEach(m => {
+        const div = document.createElement('div');
+        div.className = `msg ${m.type}`;
+        div.innerHTML = `${escapeHtml(m.text)}<span class="time">${escapeHtml(m.time)}</span>`;
+        chatBox.appendChild(div);
+      });
       chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function pushMsg(text, type, id = null) {
+      if (id !== null) {
+        if (seenIds.has(id)) return;
+        seenIds.add(id);
+        localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds].slice(-300)));
+      }
+      const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      history.push({ text, type, time });
+      history = history.slice(-200);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      renderAll();
     }
 
     async function sendMsg(e) {
       e.preventDefault();
       const input = document.getElementById('msgInput');
       const text = input.value.trim();
-      const token = localStorage.getItem('tg_token') || tokenInput.value.trim();
-      const chatId = localStorage.getItem('tg_chat') || chatInput.value.trim();
-
       if (!text) return;
-      if (!token || !chatId) {
-        addBubble('افتح الإعدادات وأدخل Bot Token أولاً.', 'err');
-        return;
-      }
 
-      addBubble(text, 'out');
       input.value = '';
+      pushMsg(text, 'out');
       statusText.textContent = 'جاري الإرسال...';
 
       try {
-        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+        const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, text: `📩 من الموقع:\n${text}` })
+          body: JSON.stringify({ chat_id: CHAT_ID, text: `📩 من الموقع:\n${text}` })
         });
         const data = await res.json();
         if (data.ok) {
-          statusText.textContent = 'تم الإرسال إلى المجموعة';
+          statusText.textContent = 'تم الإرسال';
+          if (data.result && data.result.message_id) {
+            seenIds.add(data.result.message_id);
+            localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds].slice(-300)));
+          }
         } else {
-          statusText.textContent = 'فشل الإرسال';
-          addBubble(`خطأ من تيليجرام: ${data.description || 'تحقق من التوكن'}`, 'err');
+          statusText.textContent = 'خطأ في الإرسال';
+          pushMsg(data.description || 'فشل الإرسال', 'err');
         }
       } catch {
-        statusText.textContent = 'تعذر الاتصال';
-        addBubble('تعذر الوصول إلى Telegram API (تحقق من الشبكة/VPN).', 'err');
+        statusText.textContent = 'تحقق من الشبكة/VPN';
+        pushMsg('تعذر الوصول إلى Telegram API', 'err');
       }
     }
+
+    async function pollReplies() {
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${TOKEN}/getUpdates?timeout=0`);
+        const data = await res.json();
+        if (!data.ok) return;
+
+        for (const upd of data.result) {
+          const msg = upd.message;
+          if (!msg || String(msg.chat.id) !== CHAT_ID) continue;
+          if (!msg.text || msg.text.startsWith('/')) continue;
+          if (msg.from && msg.from.is_bot) continue;
+
+          pushMsg(msg.text, 'in', msg.message_id);
+        }
+        statusText.textContent = 'متصل';
+      } catch {
+        statusText.textContent = 'بانتظار الاتصال...';
+      }
+    }
+
+    renderAll();
+    pollReplies();
+    setInterval(pollReplies, 4000);
   </script>
 </body>
 </html>
