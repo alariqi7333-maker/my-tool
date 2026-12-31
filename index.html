@@ -1,208 +1,999 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>محادثة خاصة</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TERMINAL // CHAT BRIDGE</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
+    :root {
+      --red: #ff2a4b;
+      --red-dim: rgba(255, 42, 75, 0.16);
+      --green: #00ff66;
+      --green-mid: #00c853;
+      --green-dim: rgba(0, 255, 102, 0.14);
+      --bg-dark: #030704;
+      --panel: rgba(6, 18, 10, 0.88);
+      --border-g: rgba(0, 255, 102, 0.35);
+      --border-r: rgba(255, 42, 75, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    html, body {
       margin: 0;
-      height: 100vh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--green);
+    }
+
+    /* ================= شاشة القفل الحمراء ================= */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
       display: flex;
       flex-direction: column;
-      background: #efeae2;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px 24px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 42, 75, 0.22), transparent 55%),
+        linear-gradient(180deg, #120205 0%, #050102 100%);
+      color: var(--red);
     }
-    .header {
-      background: #075e54;
-      color: #fff;
+
+    #lockScreen::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 42, 75, 0.05) 0px,
+        rgba(255, 42, 75, 0.05) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+    }
+
+    .lock-top {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .lock-badge {
+      display: inline-block;
+      border: 1px solid var(--border-r);
+      background: var(--red-dim);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-shadow: 0 0 14px rgba(255, 42, 75, 0.65);
+    }
+
+    .lock-sub {
+      font-size: 0.78rem;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .pin-box {
+      width: 100%;
+      max-width: 390px;
+      margin: 14px auto 0;
       padding: 12px 14px;
+      border: 1px solid var(--border-r);
+      border-radius: 12px;
+      background: rgba(24, 3, 8, 0.85);
+      box-shadow: 0 0 24px rgba(255, 42, 75, 0.18) inset;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
-    .title { font-weight: 700; font-size: 1rem; }
-    .sub { font-size: .78rem; opacity: .85; }
-    .chat {
+
+    .pin-dots {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--red);
+      background: transparent;
+      transition: 0.12s;
+    }
+
+    .pin-dot.filled {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      transform: scale(1.1);
+    }
+
+    .lock-status {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .shake {
+      animation: shakeX 0.35s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .numpad {
+      width: 100%;
+      max-width: 380px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      direction: ltr;
+      z-index: 2;
+    }
+
+    .num-btn {
+      height: 62px;
+      border-radius: 12px;
+      border: 1px solid var(--border-r);
+      background: rgba(35, 5, 12, 0.78);
+      color: var(--red);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 42, 75, 0.12);
+      transition: 0.08s;
+    }
+
+    .num-btn:active {
+      transform: scale(0.95);
+      background: var(--red);
+      color: #140004;
+      box-shadow: 0 0 20px var(--red);
+    }
+
+    .num-btn.special {
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+
+    /* ================= شاشة المحادثة الخضراء ================= */
+    #chatScreen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-dark);
+    }
+
+    #chatScreen.active {
+      display: flex;
+    }
+
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.24;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(4, 16, 9, 0.92);
+      border-bottom: 1px solid var(--border-g);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.5);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #7dffb0;
+      opacity: 0.85;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid var(--border-g);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn.danger {
+      border-color: var(--border-r);
+      color: var(--red);
+      background: var(--red-dim);
+    }
+
+    .messages {
+      position: relative;
+      z-index: 2;
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .msg {
-      max-width: 82%;
+
+    .bubble {
+      max-width: 84%;
       padding: 9px 12px;
       border-radius: 10px;
-      font-size: .95rem;
+      font-size: 0.9rem;
       line-height: 1.45;
-      word-wrap: break-word;
-      box-shadow: 0 1px 1px rgba(0,0,0,.08);
+      word-break: break-word;
+      backdrop-filter: blur(4px);
     }
-    .msg.out {
+
+    .bubble.out {
       align-self: flex-start;
-      background: #d9fdd3;
-      color: #111b21;
+      background: rgba(0, 255, 102, 0.16);
+      border: 1px solid rgba(0, 255, 102, 0.55);
+      color: #caffdf;
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.12);
     }
-    .msg.in {
+
+    .bubble.in {
       align-self: flex-end;
-      background: #ffffff;
-      color: #111b21;
+      background: rgba(6, 26, 15, 0.92);
+      border: 1px solid rgba(0, 200, 83, 0.45);
+      color: #88ffba;
     }
-    .msg.err {
+
+    .bubble.sys {
       align-self: center;
-      background: #fee2e2;
-      color: #991b1b;
-      font-size: .84rem;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid var(--border-r);
+      color: #ff8fa3;
+      font-size: 0.78rem;
     }
-    .time {
+
+    .bubble img {
       display: block;
-      font-size: .72rem;
-      color: #667781;
-      margin-top: 4px;
-      text-align: left;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border-g);
     }
-    .footer {
-      background: #f0f2f5;
-      padding: 8px 10px;
+
+    .bubble audio {
+      width: 220px;
+      max-width: 100%;
+      height: 34px;
+      margin-bottom: 4px;
+    }
+
+    .meta {
       display: flex;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.68rem;
+      opacity: 0.78;
+      margin-top: 4px;
+      direction: ltr;
+    }
+
+    .composer {
+      position: relative;
+      z-index: 2;
+      display: flex;
       align-items: center;
+      gap: 6px;
+      padding: 8px;
+      background: rgba(4, 15, 9, 0.95);
+      border-top: 1px solid var(--border-g);
     }
-    .footer input {
+
+    .composer input {
       flex: 1;
-      border: 0;
-      border-radius: 22px;
-      padding: 11px 14px;
-      font-size: .95rem;
+      min-width: 0;
+      background: #020b05;
+      color: var(--green);
+      border: 1px solid var(--border-g);
+      border-radius: 20px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
       outline: none;
-      background: #fff;
     }
-    .send {
-      border: 0;
-      background: #00a884;
-      color: #fff;
+
+    .media-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      width: 44px;
-      height: 44px;
+      border: 1px solid var(--border-g);
+      background: var(--green-dim);
+      color: var(--green);
       font-size: 1rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .media-btn.recording {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+      animation: pulse 0.9s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 42, 75, 0.7); }
+      50% { box-shadow: 0 0 0 9px rgba(255, 42, 75, 0); }
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--green);
+      color: #021207;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
+    }
+
+    /* ================= كيبورد الهكر الأخضر ================= */
+    .cyber-kb {
+      position: relative;
+      z-index: 2;
+      background: rgba(2, 10, 5, 0.97);
+      border-top: 1px solid var(--border-g);
+      padding: 6px 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      direction: ltr;
+      user-select: none;
+    }
+
+    .cyber-kb.hidden {
+      display: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .key {
+      flex: 1;
+      max-width: 42px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 255, 102, 0.35);
+      background: rgba(0, 255, 102, 0.08);
+      color: var(--green);
+      font-size: 0.85rem;
       font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key:active {
+      background: var(--green);
+      color: #021207;
+    }
+
+    .key.wide {
+      max-width: 72px;
+      font-size: 0.72rem;
+    }
+
+    .key.space {
+      max-width: none;
+      flex: 3.5;
+      font-size: 0.72rem;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <div class="title">محادثة خاصة</div>
-      <div class="sub" id="statusText">متصل...</div>
+
+  <!-- ================= واجهة القفل الحمراء ================= -->
+  <section id="lockScreen">
+    <div class="lock-top">
+      <div class="lock-badge">RED-TEAM ACCESS GATE</div>
+      <div class="lock-title">SECURE TERMINAL LOCK</div>
+      <div class="lock-sub">أدخل رمز المرور (8 أرقام) للوصول إلى القناة المشفرة</div>
+
+      <div class="pin-box" id="pinBox">
+        <div class="pin-dots" id="pinDots"></div>
+      </div>
+      <div class="lock-status" id="lockStatus"></div>
     </div>
-  </div>
 
-  <div class="chat" id="chatBox"></div>
+    <div class="numpad" id="numpad">
+      <button class="num-btn" data-d="1">1</button>
+      <button class="num-btn" data-d="2">2</button>
+      <button class="num-btn" data-d="3">3</button>
+      <button class="num-btn" data-d="4">4</button>
+      <button class="num-btn" data-d="5">5</button>
+      <button class="num-btn" data-d="6">6</button>
+      <button class="num-btn" data-d="7">7</button>
+      <button class="num-btn" data-d="8">8</button>
+      <button class="num-btn" data-d="9">9</button>
+      <button class="num-btn special" id="clearPinBtn">CLR</button>
+      <button class="num-btn" data-d="0">0</button>
+      <button class="num-btn special" id="delPinBtn">⌫</button>
+    </div>
+  </section>
 
-  <form class="footer" onsubmit="sendMsg(event)">
-    <input id="msgInput" type="text" placeholder="اكتب رسالة..." autocomplete="off" required>
-    <button class="send" type="submit">➤</button>
-  </form>
+  <!-- ================= واجهة المحادثة الخضراء ================= -->
+  <section id="chatScreen">
+    <canvas id="matrixCanvas"></canvas>
+
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-title">ROOT://CHAT-BRIDGE</div>
+        <div class="brand-sub" id="connStatus">ONLINE • SYNCING</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="toggleKbBtn">KB</button>
+        <button class="icon-btn" id="soundBtn">SFX:ON</button>
+        <button class="icon-btn danger" id="lockBtn">LOCK</button>
+      </div>
+    </header>
+
+    <main class="messages" id="messages"></main>
+
+    <form class="composer" id="chatForm">
+      <input type="file" id="imgInput" accept="image/*" hidden />
+      <button type="button" class="media-btn" id="imgBtn" title="إرسال صورة">📷</button>
+      <button type="button" class="media-btn" id="micBtn" title="تسجيل صوت">🎙️</button>
+      <input type="text" id="msgInput" placeholder="اكتب أمراً أو رسالة..." autocomplete="off" />
+      <button type="submit" class="send-btn" title="إرسال">➤</button>
+    </form>
+
+    <div class="cyber-kb" id="cyberKb"></div>
+  </section>
 
   <script>
-    const TOKEN = '9102750359:AAHXhjufzN4d-DDPUpmdp_Q9QOjXFkJqybs'; //[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
-    const CHAT_ID = '-1006071720042'; //[span_17](start_span)[span_17](end_span)
+    // ================= إعدادات المشروع =================
+    const PASSCODE = "12345678";
+    const TOKEN = "9102750359:AAHXhjufzN4d-DDPUpmdp_Q9QOjXFkJqybs"; //[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)
+    const CHAT_ID = "-1006071720042"; //[span_10](start_span)[span_10](end_span)
+    const SESSION_KEY = "root_unlocked_session_v1";
+    const HISTORY_KEY = "root_chat_history_v1";
+    const OFFSET_KEY = "root_tg_offset_v1";
+    const SEEN_KEY = "root_tg_seen_v1";
 
-    const chatBox = document.getElementById('chatBox');
-    const statusText = document.getElementById('statusText');
-    const STORAGE_KEY = 'wa_tg_history_v1';
-    const SEEN_KEY = 'wa_tg_seen_ids_v1';
+    // ================= محرك الأصوات التفاعلية (Web Audio API) =================
+    let soundEnabled = true;
+    let audioCtx = null;
 
-    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let seenIds = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.06, type = "square", gainVal = 0.05, slideTo = null) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+      }
+
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    const sfx = {
+      keyRed: () => playTone(520, 0.05, "sawtooth", 0.05),
+      keyGreen: () => playTone(880, 0.035, "square", 0.025),
+      error: () => {
+        playTone(190, 0.16, "sawtooth", 0.09, 110);
+        setTimeout(() => playTone(140, 0.18, "sawtooth", 0.08, 85), 140);
+      },
+      success: () => {
+        playTone(523, 0.08, "triangle", 0.08);
+        setTimeout(() => playTone(659, 0.08, "triangle", 0.08), 80);
+        setTimeout(() => playTone(1046, 0.18, "triangle", 0.09), 160);
+      },
+      send: () => playTone(640, 0.09, "triangle", 0.06, 980),
+      receive: () => {
+        playTone(760, 0.07, "sine", 0.07);
+        setTimeout(() => playTone(1120, 0.11, "sine", 0.07), 75);
+      }
+    };
+
+    // ================= شاشة القفل الحمراء =================
+    const lockScreen = document.getElementById("lockScreen");
+    const chatScreen = document.getElementById("chatScreen");
+    const pinDots = document.getElementById("pinDots");
+    const pinBox = document.getElementById("pinBox");
+    const lockStatus = document.getElementById("lockStatus");
+    let currentPin = "";
+
+    function renderDots() {
+      pinDots.innerHTML = "";
+      for (let i = 0; i < PASSCODE.length; i++) {
+        const d = document.createElement("div");
+        d.className = "pin-dot" + (i < currentPin.length ? " filled" : "");
+        pinDots.appendChild(d);
+      }
+    }
+
+    function lockNow() {
+      sessionStorage.removeItem(SESSION_KEY);
+      currentPin = "";
+      renderDots();
+      lockStatus.textContent = "";
+      chatScreen.classList.remove("active");
+      lockScreen.style.display = "flex";
+    }
+
+    function unlockNow() {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      lockScreen.style.display = "none";
+      chatScreen.classList.add("active");
+      startMatrix();
+      renderHistory();
+      pollTelegram();
+    }
+
+    function appendDigit(d) {
+      if (currentPin.length >= PASSCODE.length) return;
+      sfx.keyRed();
+      currentPin += d;
+      renderDots();
+      lockStatus.textContent = "";
+
+      if (currentPin.length === PASSCODE.length) {
+        if (currentPin === PASSCODE) {
+          sfx.success();
+          lockStatus.style.color = "#4dff91";
+          lockStatus.textContent = "ACCESS GRANTED // OPENING TERMINAL...";
+          setTimeout(unlockNow, 380);
+        } else {
+          sfx.error();
+          lockStatus.style.color = "#ff4d6d";
+          lockStatus.textContent = "ACCESS DENIED // INVALID PASSCODE";
+          pinBox.classList.remove("shake");
+          void pinBox.offsetWidth;
+          pinBox.classList.add("shake");
+          setTimeout(() => {
+            currentPin = "";
+            renderDots();
+          }, 420);
+        }
+      }
+    }
+
+    document.querySelectorAll(".num-btn[data-d]").forEach(btn => {
+      btn.addEventListener("click", () => appendDigit(btn.dataset.d));
+    });
+
+    document.getElementById("clearPinBtn").addEventListener("click", () => {
+      sfx.keyRed();
+      currentPin = "";
+      renderDots();
+      lockStatus.textContent = "";
+    });
+
+    document.getElementById("delPinBtn").addEventListener("click", () => {
+      sfx.keyRed();
+      currentPin = currentPin.slice(0, -1);
+      renderDots();
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sfx.keyRed();
+      lockNow();
+    });
+
+    // إعادة القفل عند الخروج من الصفحة أو التبديل
+    window.addEventListener("pagehide", lockNow);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && chatScreen.classList.contains("active")) {
+        lockNow();
+      }
+    });
+
+    // ================= تساقط أكواد Matrix =================
+    let matrixStarted = false;
+    function startMatrix() {
+      if (matrixStarted) return;
+      matrixStarted = true;
+      const canvas = document.getElementById("matrixCanvas");
+      const ctx = canvas.getContext("2d");
+      const chars = "01アイウエオカキクケコABCDEF#$%&*<>";
+      let drops = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const cols = Math.floor(canvas.width / 14);
+        drops = Array(cols).fill(1);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      setInterval(() => {
+        if (!chatScreen.classList.contains("active")) return;
+        ctx.fillStyle = "rgba(3, 7, 4, 0.12)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#00ff66";
+        ctx.font = "13px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(text, i * 14, drops[i] * 14);
+          if (drops[i] * 14 > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }, 45);
+    }
+
+    // ================= كيبورد الهكر الأخضر =================
+    const kbEl = document.getElementById("cyberKb");
+    const msgInput = document.getElementById("msgInput");
+    let kbMode = "ar"; // ar | en | num
+
+    const KB_ROWS = {
+      ar: [
+        ["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج","د"],
+        ["ش","س","ي","ب","ل","ا","ت","ن","م","ك","ط"],
+        ["EN","ئ","ء","ؤ","ر","لا","ى","ة","و","ز","ظ","⌫"],
+        ["123","SPACE","➤"]
+      ],
+      en: [
+        ["q","w","e","r","t","y","u","i","o","p"],
+        ["a","s","d","f","g","h","j","k","l"],
+        ["AR","z","x","c","v","b","n","m","⌫"],
+        ["123","SPACE","➤"]
+      ],
+      num: [
+        ["1","2","3","4","5","6","7","8","9","0"],
+        ["@","#","$","%","&","*","-","+","/","="],
+        ["AR","!","?","(",")","[","]","{","}","⌫"],
+        ["SPACE","➤"]
+      ]
+    };
+
+    function buildKeyboard() {
+      kbEl.innerHTML = "";
+      KB_ROWS[kbMode].forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+        row.forEach(k => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "key";
+          btn.textContent = k === "SPACE" ? "▒ SPACE ▒" : k;
+          if (["EN","AR","123","⌫","➤"].includes(k)) btn.classList.add("wide");
+          if (k === "SPACE") btn.classList.add("space");
+
+          btn.addEventListener("click", () => {
+            sfx.keyGreen();
+            if (k === "EN") { kbMode = "en"; buildKeyboard(); return; }
+            if (k === "AR") { kbMode = "ar"; buildKeyboard(); return; }
+            if (k === "123") { kbMode = "num"; buildKeyboard(); return; }
+            if (k === "⌫") {
+              msgInput.value = msgInput.value.slice(0, -1);
+              return;
+            }
+            if (k === "SPACE") {
+              msgInput.value += " ";
+              return;
+            }
+            if (k === "➤") {
+              document.getElementById("chatForm").requestSubmit();
+              return;
+            }
+            msgInput.value += k;
+          });
+          rowDiv.appendChild(btn);
+        });
+        kbEl.appendChild(rowDiv);
+      });
+    }
+    buildKeyboard();
+
+    document.getElementById("toggleKbBtn").addEventListener("click", () => {
+      sfx.keyGreen();
+      kbEl.classList.toggle("hidden");
+    });
+
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "SFX:ON" : "SFX:OFF";
+      if (soundEnabled) sfx.keyGreen();
+    });
+
+    // ================= المحادثة وربط تيليجرام =================
+    const messagesEl = document.getElementById("messages");
+    const connStatus = document.getElementById("connStatus");
+    let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    let seenIds = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"));
+    let lastOffset = Number(localStorage.getItem(OFFSET_KEY) || 0);
+    let polling = false;
+
+    function nowTime() {
+      return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    }
 
     function escapeHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     }
 
-    function renderAll() {
-      chatBox.innerHTML = '';
+    function renderHistory() {
+      messagesEl.innerHTML = "";
       history.forEach(m => {
-        const div = document.createElement('div');
-        div.className = `msg ${m.type}`;
-        div.innerHTML = `${escapeHtml(m.text)}<span class="time">${escapeHtml(m.time)}</span>`;
-        chatBox.appendChild(div);
+        const div = document.createElement("div");
+        div.className = `bubble ${m.type}`;
+        let content = "";
+        if (m.img) content += `<img src="${m.img}" alt="img" />`;
+        if (m.audio) content += `<audio controls src="${m.audio}"></audio>`;
+        if (m.text) content += `<div>${escapeHtml(m.text)}</div>`;
+        content += `<div class="meta"><span>${m.type === "out" ? "TX" : "RX"}</span><span>${escapeHtml(m.time)}</span></div>`;
+        div.innerHTML = content;
+        messagesEl.appendChild(div);
       });
-      chatBox.scrollTop = chatBox.scrollHeight;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function pushMsg(text, type, id = null) {
+    function addMessage({ type, text = "", img = "", audio = "", id = null, playSound = false }) {
       if (id !== null) {
         if (seenIds.has(id)) return;
         seenIds.add(id);
-        localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds].slice(-300)));
+        localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds].slice(-400)));
       }
-      const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      history.push({ text, type, time });
-      history = history.slice(-200);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-      renderAll();
+      history.push({ type, text, img, audio, time: nowTime() });
+      history = history.slice(-150);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      } catch {
+        // إذا امتلأت مساحة التخزين بسبب وسائط كبيرة، نحتفظ بآخر 30 رسالة
+        history = history.slice(-30);
+      }
+      renderHistory();
+      if (playSound) {
+        if (type === "out") sfx.send();
+        if (type === "in") sfx.receive();
+      }
     }
 
-    async function sendMsg(e) {
+    // إرسال نص
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const input = document.getElementById('msgInput');
-      const text = input.value.trim();
+      const text = msgInput.value.trim();
       if (!text) return;
-
-      input.value = '';
-      pushMsg(text, 'out');
-      statusText.textContent = 'جاري الإرسال...';
+      msgInput.value = "";
+      addMessage({ type: "out", text, playSound: true });
+      connStatus.textContent = "TX // SENDING...";
 
       try {
         const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: CHAT_ID, text: `📩 من الموقع:\n${text}` })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: `🟢 [ROOT-WEB]\n${text}` })
         });
         const data = await res.json();
         if (data.ok) {
-          statusText.textContent = 'تم الإرسال';
-          if (data.result && data.result.message_id) {
+          connStatus.textContent = "ONLINE // SENT";
+          if (data.result?.message_id) {
             seenIds.add(data.result.message_id);
-            localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds].slice(-300)));
+            localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds].slice(-400)));
           }
         } else {
-          statusText.textContent = 'خطأ في الإرسال';
-          pushMsg(data.description || 'فشل الإرسال', 'err');
+          connStatus.textContent = "ERROR // TX";
+          addMessage({ type: "sys", text: data.description || "فشل الإرسال" });
         }
       } catch {
-        statusText.textContent = 'تحقق من الشبكة/VPN';
-        pushMsg('تعذر الوصول إلى Telegram API', 'err');
+        connStatus.textContent = "OFFLINE // VPN?";
+        addMessage({ type: "sys", text: "تعذر الاتصال بـ Telegram API" });
       }
+    });
+
+    // إرسال صورة
+    const imgInput = document.getElementById("imgInput");
+    document.getElementById("imgBtn").addEventListener("click", () => {
+      sfx.keyGreen();
+      imgInput.click();
+    });
+
+    imgInput.addEventListener("change", async () => {
+      const file = imgInput.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => addMessage({ type: "out", img: reader.result, text: file.name, playSound: true });
+      reader.readAsDataURL(file);
+
+      const fd = new FormData();
+      fd.append("chat_id", CHAT_ID);
+      fd.append("photo", file);
+      fd.append("caption", "🟢 [ROOT-WEB] صورة");
+
+      connStatus.textContent = "TX // PHOTO...";
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, { method: "POST", body: fd });
+        const data = await res.json();
+        connStatus.textContent = data.ok ? "ONLINE // PHOTO SENT" : "ERROR // PHOTO";
+      } catch {
+        connStatus.textContent = "OFFLINE // PHOTO";
+      }
+      imgInput.value = "";
+    });
+
+    // تسجيل وإرسال صوت
+    const micBtn = document.getElementById("micBtn");
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    micBtn.addEventListener("click", async () => {
+      sfx.keyGreen();
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          micBtn.classList.remove("recording");
+          stream.getTracks().forEach(t => t.stop());
+
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const localUrl = URL.createObjectURL(blob);
+          addMessage({ type: "out", audio: localUrl, text: "رسالة صوتية", playSound: true });
+
+          const fd = new FormData();
+          fd.append("chat_id", CHAT_ID);
+          fd.append("voice", blob, "voice.ogg");
+          fd.append("caption", "🟢 [ROOT-WEB] صوت");
+
+          connStatus.textContent = "TX // VOICE...";
+          try {
+            const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendVoice`, { method: "POST", body: fd });
+            const data = await res.json();
+            connStatus.textContent = data.ok ? "ONLINE // VOICE SENT" : "ERROR // VOICE";
+          } catch {
+            connStatus.textContent = "OFFLINE // VOICE";
+          }
+        };
+        mediaRecorder.start();
+        micBtn.classList.add("recording");
+        connStatus.textContent = "REC // SPEAK NOW...";
+      } catch {
+        addMessage({ type: "sys", text: "تعذر الوصول إلى الميكروفون" });
+      }
+    });
+
+    // استقبال (نصوص + صور + أصوات) من تيليجرام
+    async function getTgFileUrl(fileId) {
+      const res = await fetch(`https://api.telegram.org/bot${TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
+      const data = await res.json();
+      if (!data.ok || !data.result?.file_path) return "";
+      return `https://api.telegram.org/file/bot${TOKEN}/${data.result.file_path}`;
     }
 
-    async function pollReplies() {
+    async function pollTelegram() {
+      if (polling || !chatScreen.classList.contains("active")) return;
+      polling = true;
       try {
-        const res = await fetch(`https://api.telegram.org/bot${TOKEN}/getUpdates?timeout=0`);
+        const url = `https://api.telegram.org/bot${TOKEN}/getUpdates?timeout=0&limit=25${lastOffset ? `&offset=${lastOffset}` : ""}`;
+        const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
         if (!data.ok) return;
 
         for (const upd of data.result) {
-          const msg = upd.message;
-          if (!msg || String(msg.chat.id) !== CHAT_ID) continue;
-          if (!msg.text || msg.text.startsWith('/')) continue;
-          if (msg.from && msg.from.is_bot) continue;
+          lastOffset = Math.max(lastOffset, upd.update_id + 1);
+          localStorage.setItem(OFFSET_KEY, String(lastOffset));
 
-          pushMsg(msg.text, 'in', msg.message_id);
+          const msg = upd.message;
+          if (!msg || String(msg.chat?.id) !== CHAT_ID) continue;
+          if (msg.from?.is_bot) continue;
+
+          if (msg.photo && msg.photo.length) {
+            const best = msg.photo[msg.photo.length - 1];
+            const imgUrl = await getTgFileUrl(best.file_id);
+            addMessage({ type: "in", img: imgUrl, text: msg.caption || "", id: msg.message_id, playSound: true });
+          } else if (msg.voice || msg.audio) {
+            const fileObj = msg.voice || msg.audio;
+            const audioUrl = await getTgFileUrl(fileObj.file_id);
+            addMessage({ type: "in", audio: audioUrl, text: msg.caption || "صوت من تيليجرام", id: msg.message_id, playSound: true });
+          } else if (msg.text && !msg.text.startsWith("/")) {
+            addMessage({ type: "in", text: msg.text, id: msg.message_id, playSound: true });
+          }
         }
-        statusText.textContent = 'متصل';
+        connStatus.textContent = "ONLINE // LIVE";
       } catch {
-        statusText.textContent = 'بانتظار الاتصال...';
+        connStatus.textContent = "SYNC // RETRYING";
+      } finally {
+        polling = false;
       }
     }
 
-    renderAll();
-    pollReplies();
-    setInterval(pollReplies, 4000);
+    renderDots();
+    setInterval(pollTelegram, 1800);
   </script>
 </body>
 </html>
