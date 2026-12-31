@@ -9,10 +9,8 @@
       --red: #ff2a4b;
       --red-dim: rgba(255, 42, 75, 0.16);
       --green: #00ff66;
-      --green-mid: #00c853;
       --green-dim: rgba(0, 255, 102, 0.14);
       --bg-dark: #030704;
-      --panel: rgba(6, 18, 10, 0.88);
       --border-g: rgba(0, 255, 102, 0.35);
       --border-r: rgba(255, 42, 75, 0.45);
     }
@@ -42,7 +40,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 16px 24px;
+      padding: 24px 16px 26px;
       background:
         radial-gradient(circle at 50% 18%, rgba(255, 42, 75, 0.22), transparent 55%),
         linear-gradient(180deg, #120205 0%, #050102 100%);
@@ -88,55 +86,51 @@
       text-shadow: 0 0 14px rgba(255, 42, 75, 0.65);
     }
 
-    .lock-sub {
-      font-size: 0.78rem;
-      opacity: 0.8;
-      margin-top: 4px;
-    }
-
     .pin-box {
       width: 100%;
       max-width: 390px;
-      margin: 14px auto 0;
-      padding: 12px 14px;
+      margin: 18px auto 0;
+      min-height: 54px;
+      padding: 10px 14px;
       border: 1px solid var(--border-r);
       border-radius: 12px;
       background: rgba(24, 3, 8, 0.85);
       box-shadow: 0 0 24px rgba(255, 42, 75, 0.18) inset;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: center;
     }
 
     .pin-dots {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       direction: ltr;
-      flex: 1;
       justify-content: center;
+      max-height: 62px;
+      overflow-y: auto;
     }
 
     .pin-dot {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      border: 1.5px solid var(--red);
-      background: transparent;
-      transition: 0.12s;
-    }
-
-    .pin-dot.filled {
       background: var(--red);
       box-shadow: 0 0 10px var(--red);
-      transform: scale(1.1);
+      animation: popIn 0.12s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.3); opacity: 0.3; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .lock-status {
       min-height: 22px;
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 0.82rem;
       font-weight: 700;
+      letter-spacing: 1px;
     }
 
     .shake {
@@ -159,6 +153,10 @@
       gap: 10px;
       direction: ltr;
       z-index: 2;
+    }
+
+    .numpad.hidden {
+      display: none;
     }
 
     .num-btn {
@@ -186,6 +184,49 @@
       letter-spacing: 1px;
     }
 
+    .lockout-panel {
+      display: none;
+      width: 100%;
+      max-width: 390px;
+      margin: auto 0;
+      padding: 24px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-r);
+      background: rgba(32, 3, 10, 0.9);
+      box-shadow: 0 0 30px rgba(255, 42, 75, 0.25);
+      text-align: center;
+      z-index: 2;
+    }
+
+    .lockout-panel.active {
+      display: block;
+    }
+
+    .lockout-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ff5c77;
+      text-shadow: 0 0 12px rgba(255, 42, 75, 0.7);
+    }
+
+    .lockout-desc {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #ff9eb0;
+      line-height: 1.5;
+    }
+
+    .lockout-timer {
+      margin-top: 16px;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-shadow: 0 0 18px rgba(255, 42, 75, 0.85);
+      direction: ltr;
+    }
+
     /* ================= شاشة المحادثة الخضراء ================= */
     #chatScreen {
       position: fixed;
@@ -199,13 +240,13 @@
       display: flex;
     }
 
-    #matrixCanvas {
+    #cyberBgCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
-      opacity: 0.24;
+      opacity: 0.34;
       pointer-events: none;
     }
 
@@ -240,26 +281,15 @@
       opacity: 0.85;
     }
 
-    .top-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      background: var(--green-dim);
-      color: var(--green);
-      border: 1px solid var(--border-g);
+    .icon-btn.danger {
+      background: var(--red-dim);
+      border: 1px solid var(--border-r);
+      color: var(--red);
       border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.76rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .icon-btn.danger {
-      border-color: var(--border-r);
-      color: var(--red);
-      background: var(--red-dim);
     }
 
     .messages {
@@ -395,11 +425,11 @@
       box-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
     }
 
-    /* ================= كيبورد الهكر الأخضر ================= */
+    /* ================= كيبورد الهكر الأخضر الثابت ================= */
     .cyber-kb {
       position: relative;
       z-index: 2;
-      background: rgba(2, 10, 5, 0.97);
+      background: rgba(2, 10, 5, 0.98);
       border-top: 1px solid var(--border-g);
       padding: 6px 4px 8px;
       display: flex;
@@ -407,10 +437,6 @@
       gap: 5px;
       direction: ltr;
       user-select: none;
-    }
-
-    .cyber-kb.hidden {
-      display: none;
     }
 
     .kb-row {
@@ -459,12 +485,17 @@
     <div class="lock-top">
       <div class="lock-badge">RED-TEAM ACCESS GATE</div>
       <div class="lock-title">SECURE TERMINAL LOCK</div>
-      <div class="lock-sub">أدخل رمز المرور (8 أرقام) للوصول إلى القناة المشفرة</div>
 
       <div class="pin-box" id="pinBox">
         <div class="pin-dots" id="pinDots"></div>
       </div>
       <div class="lock-status" id="lockStatus"></div>
+    </div>
+
+    <div class="lockout-panel" id="lockoutPanel">
+      <div class="lockout-title">WRONG PASSCODE // ACCESS LOCKED</div>
+      <div class="lockout-desc">Too many or invalid passcode attempts detected. Terminal suspended for 3 minutes.</div>
+      <div class="lockout-timer" id="lockoutTimer">03:00</div>
     </div>
 
     <div class="numpad" id="numpad">
@@ -485,18 +516,14 @@
 
   <!-- ================= واجهة المحادثة الخضراء ================= -->
   <section id="chatScreen">
-    <canvas id="matrixCanvas"></canvas>
+    <canvas id="cyberBgCanvas"></canvas>
 
     <header class="top-bar">
       <div class="brand">
         <div class="brand-title">ROOT://CHAT-BRIDGE</div>
         <div class="brand-sub" id="connStatus">ONLINE • SYNCING</div>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="toggleKbBtn">KB</button>
-        <button class="icon-btn" id="soundBtn">SFX:ON</button>
-        <button class="icon-btn danger" id="lockBtn">LOCK</button>
-      </div>
+      <button class="icon-btn danger" id="lockBtn">LOCK</button>
     </header>
 
     <main class="messages" id="messages"></main>
@@ -514,16 +541,19 @@
 
   <script>
     // ================= إعدادات المشروع =================
-    const PASSCODE = "12345678";
-    const TOKEN = "9102750359:AAHXhjufzN4d-DDPUpmdp_Q9QOjXFkJqybs"; //[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)
-    const CHAT_ID = "-1006071720042"; //[span_10](start_span)[span_10](end_span)
-    const SESSION_KEY = "root_unlocked_session_v1";
+    const PASSCODE = "200568";
+    const LOCKOUT_MS = 3 * 60 * 1000; // 3 دقائق
+    const TOKEN = "9102750359:AAHXhjufzN4d-DDPUpmdp_Q9QOjXFkJqybs";[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)
+    const CHAT_ID = "-1006071720042";[span_3](start_span)[span_3](end_span)
+
+    const SESSION_KEY = "root_unlocked_session_v2";
+    const LOCKOUT_KEY = "root_lockout_until_v1";
     const HISTORY_KEY = "root_chat_history_v1";
     const OFFSET_KEY = "root_tg_offset_v1";
     const SEEN_KEY = "root_tg_seen_v1";
 
-    // ================= محرك الأصوات التفاعلية (Web Audio API) =================
-    let soundEnabled = true;
+    // ================= محرك الأصوات التفاعلية =================
+    const soundEnabled = true;
     let audioCtx = null;
 
     function getAudioCtx() {
@@ -578,21 +608,83 @@
       }
     };
 
-    // ================= شاشة القفل الحمراء =================
+    // ================= شاشة القفل الحمراء + مؤقت 3 دقائق =================
     const lockScreen = document.getElementById("lockScreen");
     const chatScreen = document.getElementById("chatScreen");
     const pinDots = document.getElementById("pinDots");
     const pinBox = document.getElementById("pinBox");
     const lockStatus = document.getElementById("lockStatus");
+    const numpad = document.getElementById("numpad");
+    const lockoutPanel = document.getElementById("lockoutPanel");
+    const lockoutTimerEl = document.getElementById("lockoutTimer");
     let currentPin = "";
+    let lockoutInterval = null;
 
     function renderDots() {
       pinDots.innerHTML = "";
-      for (let i = 0; i < PASSCODE.length; i++) {
+      for (let i = 0; i < currentPin.length; i++) {
         const d = document.createElement("div");
-        d.className = "pin-dot" + (i < currentPin.length ? " filled" : "");
+        d.className = "pin-dot";
         pinDots.appendChild(d);
       }
+    }
+
+    function formatMs(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function syncLockoutState() {
+      const until = Number(localStorage.getItem(LOCKOUT_KEY) || 0);
+      const remaining = until - Date.now();
+
+      if (remaining > 0) {
+        numpad.classList.add("hidden");
+        pinBox.style.display = "none";
+        lockStatus.textContent = "";
+        lockoutPanel.classList.add("active");
+        lockoutTimerEl.textContent = formatMs(remaining);
+
+        if (!lockoutInterval) {
+          lockoutInterval = setInterval(() => {
+            const left = Number(localStorage.getItem(LOCKOUT_KEY) || 0) - Date.now();
+            if (left <= 0) {
+              clearInterval(lockoutInterval);
+              lockoutInterval = null;
+              localStorage.removeItem(LOCKOUT_KEY);
+              lockoutPanel.classList.remove("active");
+              pinBox.style.display = "flex";
+              numpad.classList.remove("hidden");
+              currentPin = "";
+              renderDots();
+              lockStatus.style.color = "#ff758f";
+              lockStatus.textContent = "LOCKOUT EXPIRED // RETRY";
+            } else {
+              lockoutTimerEl.textContent = formatMs(left);
+            }
+          }, 250);
+        }
+        return true;
+      }
+
+      localStorage.removeItem(LOCKOUT_KEY);
+      lockoutPanel.classList.remove("active");
+      pinBox.style.display = "flex";
+      numpad.classList.remove("hidden");
+      return false;
+    }
+
+    function triggerLockout() {
+      sfx.error();
+      pinBox.classList.remove("shake");
+      void pinBox.offsetWidth;
+      pinBox.classList.add("shake");
+      localStorage.setItem(LOCKOUT_KEY, String(Date.now() + LOCKOUT_MS));
+      currentPin = "";
+      renderDots();
+      syncLockoutState();
     }
 
     function lockNow() {
@@ -602,42 +694,33 @@
       lockStatus.textContent = "";
       chatScreen.classList.remove("active");
       lockScreen.style.display = "flex";
+      syncLockoutState();
     }
 
     function unlockNow() {
       sessionStorage.setItem(SESSION_KEY, "1");
       lockScreen.style.display = "none";
       chatScreen.classList.add("active");
-      startMatrix();
+      startCyberBg();
       renderHistory();
       pollTelegram();
     }
 
     function appendDigit(d) {
-      if (currentPin.length >= PASSCODE.length) return;
+      if (syncLockoutState()) return;
       sfx.keyRed();
       currentPin += d;
       renderDots();
       lockStatus.textContent = "";
 
-      if (currentPin.length === PASSCODE.length) {
-        if (currentPin === PASSCODE) {
-          sfx.success();
-          lockStatus.style.color = "#4dff91";
-          lockStatus.textContent = "ACCESS GRANTED // OPENING TERMINAL...";
-          setTimeout(unlockNow, 380);
-        } else {
-          sfx.error();
-          lockStatus.style.color = "#ff4d6d";
-          lockStatus.textContent = "ACCESS DENIED // INVALID PASSCODE";
-          pinBox.classList.remove("shake");
-          void pinBox.offsetWidth;
-          pinBox.classList.add("shake");
-          setTimeout(() => {
-            currentPin = "";
-            renderDots();
-          }, 420);
-        }
+      if (currentPin.endsWith(PASSCODE)) {
+        sfx.success();
+        lockStatus.style.color = "#4dff91";
+        lockStatus.textContent = "ACCESS GRANTED // OPENING TERMINAL...";
+        setTimeout(unlockNow, 350);
+      } else if (currentPin.length >= PASSCODE.length) {
+        // إذا أدخل عدداً كافياً من الأرقام دون تطابق، يتم قفل الموقع 3 دقائق
+        triggerLockout();
       }
     }
 
@@ -646,6 +729,7 @@
     });
 
     document.getElementById("clearPinBtn").addEventListener("click", () => {
+      if (syncLockoutState()) return;
       sfx.keyRed();
       currentPin = "";
       renderDots();
@@ -653,6 +737,7 @@
     });
 
     document.getElementById("delPinBtn").addEventListener("click", () => {
+      if (syncLockoutState()) return;
       sfx.keyRed();
       currentPin = currentPin.slice(0, -1);
       renderDots();
@@ -663,7 +748,6 @@
       lockNow();
     });
 
-    // إعادة القفل عند الخروج من الصفحة أو التبديل
     window.addEventListener("pagehide", lockNow);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && chatScreen.classList.contains("active")) {
@@ -671,47 +755,99 @@
       }
     });
 
-    // ================= تساقط أكواد Matrix =================
-    let matrixStarted = false;
-    function startMatrix() {
-      if (matrixStarted) return;
-      matrixStarted = true;
-      const canvas = document.getElementById("matrixCanvas");
+    // ================= خلفية هكر: Matrix + رادار + كرة أرضية =================
+    let cyberBgStarted = false;
+    function startCyberBg() {
+      if (cyberBgStarted) return;
+      cyberBgStarted = true;
+
+      const canvas = document.getElementById("cyberBgCanvas");
       const ctx = canvas.getContext("2d");
-      const chars = "01アイウエオカキクケコABCDEF#$%&*<>";
+      const glyphs = "01アイウエオカキクケコABCDEF#$%&*<>";
       let drops = [];
+      let angle = 0;
 
       function resize() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
-        const cols = Math.floor(canvas.width / 14);
-        drops = Array(cols).fill(1);
+        drops = Array(Math.floor(canvas.width / 15)).fill(1);
       }
       resize();
       window.addEventListener("resize", resize);
 
       setInterval(() => {
         if (!chatScreen.classList.contains("active")) return;
-        ctx.fillStyle = "rgba(3, 7, 4, 0.12)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#00ff66";
-        ctx.font = "13px monospace";
+        const w = canvas.width;
+        const h = canvas.height;
 
+        // Matrix
+        ctx.fillStyle = "rgba(3, 7, 4, 0.14)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(0, 255, 102, 0.55)";
+        ctx.font = "12px monospace";
         for (let i = 0; i < drops.length; i++) {
-          const text = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillText(text, i * 14, drops[i] * 14);
-          if (drops[i] * 14 > canvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-          }
+          const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+          ctx.fillText(ch, i * 15, drops[i] * 15);
+          if (drops[i] * 15 > h && Math.random() > 0.975) drops[i] = 0;
           drops[i]++;
         }
-      }, 45);
+
+        // رادار دوّار في الأعلى
+        const rx = w * 0.24;
+        const ry = h * 0.22;
+        const rr = Math.min(w, h) * 0.14;
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 255, 102, 0.35)";
+        ctx.lineWidth = 1;
+        [0.35, 0.7, 1].forEach(f => {
+          ctx.beginPath();
+          ctx.arc(rx, ry, rr * f, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx + Math.cos(angle) * rr, ry + Math.sin(angle) * rr);
+        ctx.strokeStyle = "rgba(0, 255, 102, 0.85)";
+        ctx.stroke();
+        ctx.restore();
+
+        // كرة أرضية سلكية تدور
+        const gx = w * 0.75;
+        const gy = h * 0.56;
+        const gr = Math.min(w, h) * 0.18;
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 255, 102, 0.38)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // خطوط الطول المتحركة
+        for (let i = -2; i <= 2; i++) {
+          const lon = angle * 0.65 + (i * Math.PI) / 5;
+          const rxEll = Math.max(2, Math.abs(Math.cos(lon)) * gr);
+          ctx.beginPath();
+          ctx.ellipse(gx, gy, rxEll, gr, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // خطوط العرض
+        [-0.55, 0, 0.55].forEach(lat => {
+          const yOff = gy + lat * gr;
+          const rLat = Math.sqrt(Math.max(0, 1 - lat * lat)) * gr;
+          ctx.beginPath();
+          ctx.ellipse(gx, yOff, rLat, rLat * 0.22, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        angle += 0.035;
+      }, 50);
     }
 
-    // ================= كيبورد الهكر الأخضر =================
+    // ================= كيبورد الهكر الأخضر الثابت =================
     const kbEl = document.getElementById("cyberKb");
     const msgInput = document.getElementById("msgInput");
-    let kbMode = "ar"; // ar | en | num
+    let kbMode = "ar";
 
     const KB_ROWS = {
       ar: [
@@ -752,18 +888,9 @@
             if (k === "EN") { kbMode = "en"; buildKeyboard(); return; }
             if (k === "AR") { kbMode = "ar"; buildKeyboard(); return; }
             if (k === "123") { kbMode = "num"; buildKeyboard(); return; }
-            if (k === "⌫") {
-              msgInput.value = msgInput.value.slice(0, -1);
-              return;
-            }
-            if (k === "SPACE") {
-              msgInput.value += " ";
-              return;
-            }
-            if (k === "➤") {
-              document.getElementById("chatForm").requestSubmit();
-              return;
-            }
+            if (k === "⌫") { msgInput.value = msgInput.value.slice(0, -1); return; }
+            if (k === "SPACE") { msgInput.value += " "; return; }
+            if (k === "➤") { document.getElementById("chatForm").requestSubmit(); return; }
             msgInput.value += k;
           });
           rowDiv.appendChild(btn);
@@ -772,18 +899,6 @@
       });
     }
     buildKeyboard();
-
-    document.getElementById("toggleKbBtn").addEventListener("click", () => {
-      sfx.keyGreen();
-      kbEl.classList.toggle("hidden");
-    });
-
-    const soundBtn = document.getElementById("soundBtn");
-    soundBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? "SFX:ON" : "SFX:OFF";
-      if (soundEnabled) sfx.keyGreen();
-    });
 
     // ================= المحادثة وربط تيليجرام =================
     const messagesEl = document.getElementById("messages");
@@ -828,7 +943,6 @@
       try {
         localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
       } catch {
-        // إذا امتلأت مساحة التخزين بسبب وسائط كبيرة، نحتفظ بآخر 30 رسالة
         history = history.slice(-30);
       }
       renderHistory();
@@ -838,7 +952,6 @@
       }
     }
 
-    // إرسال نص
     document.getElementById("chatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = msgInput.value.trim();
@@ -870,7 +983,6 @@
       }
     });
 
-    // إرسال صورة
     const imgInput = document.getElementById("imgInput");
     document.getElementById("imgBtn").addEventListener("click", () => {
       sfx.keyGreen();
@@ -901,7 +1013,6 @@
       imgInput.value = "";
     });
 
-    // تسجيل وإرسال صوت
     const micBtn = document.getElementById("micBtn");
     let mediaRecorder = null;
     let audioChunks = [];
@@ -947,7 +1058,6 @@
       }
     });
 
-    // استقبال (نصوص + صور + أصوات) من تيليجرام
     async function getTgFileUrl(fileId) {
       const res = await fetch(`https://api.telegram.org/bot${TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
       const data = await res.json();
@@ -993,6 +1103,7 @@
     }
 
     renderDots();
+    syncLockoutState();
     setInterval(pollTelegram, 1800);
   </script>
 </body>
